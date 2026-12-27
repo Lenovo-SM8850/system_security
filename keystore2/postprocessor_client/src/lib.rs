@@ -96,10 +96,13 @@ pub fn process_certificate_chain(
     match result {
         Ok(certificate_chain) => {
             info!("Post processing successful. Replacing certificates.");
-            vec![
-                Certificate { encodedCertificate: certificate_chain.leafCertificate },
-                Certificate { encodedCertificate: certificate_chain.remainingChain },
-            ]
+            let mut processed =
+                vec![Certificate { encodedCertificate: certificate_chain.leafCertificate }];
+            // A lone certificate has no chain, which differs from an empty one.
+            if !certificate_chain.remainingChain.is_empty() {
+                processed.push(Certificate { encodedCertificate: certificate_chain.remainingChain });
+            }
+            processed
         }
         Err(err) => {
             warn!("Failed to replace certificates ({err:#?}), falling back to original chain.");

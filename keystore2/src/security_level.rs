@@ -774,6 +774,10 @@ impl KeystoreSecurityLevel {
         &self,
         creation_result: KeyCreationResult,
     ) -> KeyCreationResult {
+        // Symmetric keys have no certificate, and must not get an empty one.
+        if creation_result.certificateChain.is_empty() {
+            return creation_result;
+        }
         if read_bool("remote_provisioning.use_cert_processor", true).unwrap_or(true) {
             let _wp = self.watch_millis(
                 concat!(
